@@ -66,11 +66,13 @@ public class SecurityConfig {
                 .permitAll()
 
                 .requestMatchers(
-                    HttpMethod.GET,
-                    "/api/students/roll/{rollNumber}",
-                    "/api/profiles/roll/{rollNumber}",
-                    "/api/fees/roll/{rollNumber}",
-                    "/api/payments/roll/{rollNumber}")
+    HttpMethod.GET,
+    "/api/students/roll/{rollNumber}",
+    "/api/profiles/roll/{rollNumber}",
+    "/api/fees/roll/{rollNumber}",
+    "/api/payments/roll/{rollNumber}",
+    "/api/attendance/roll/{rollNumber}",
+    "/api/attendance/summary/roll/{rollNumber}")
                 .access((authentication, context) -> {
 
                     var currentUser = authentication.get();
