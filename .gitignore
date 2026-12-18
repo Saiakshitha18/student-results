@@ -31,3 +31,17 @@ build/
 
 ### VS Code ###
 .vscode/
+# Frontend generated files
+frontend/dist/
+frontend/node_modules/
+
+# Backup files
+*.backup
+
+# Windows shortcuts
+*.lnk
+
+# Local secrets
+.env
+.env.*
+!.env.example

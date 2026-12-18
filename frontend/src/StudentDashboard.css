@@ -1,0 +1,292 @@
+.sd-page {
+  min-height: 100vh;
+  background: #f1f5f9;
+  color: #172b4d;
+  font-family: Arial, sans-serif;
+}
+
+.sd-page * {
+  box-sizing: border-box;
+}
+
+.sd-header {
+  background: #142746;
+  color: white;
+  padding: 20px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sd-header h2 {
+  color: white;
+  margin: 0 0 5px;
+  font-size: 26px;
+}
+
+.sd-header span {
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.sd-logout {
+  background: #ef4444;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.sd-logout:hover {
+  background: #dc2626;
+}
+
+.sd-main {
+  max-width: 1450px;
+  margin: auto;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sd-welcome {
+  background: linear-gradient(120deg, #172554, #2563eb);
+  color: white;
+  padding: 35px;
+  border-radius: 16px;
+}
+
+.sd-welcome h1 {
+  color: white;
+  margin: 0 0 12px;
+  font-size: 32px;
+}
+
+.sd-welcome p {
+  color: #dbeafe;
+  margin-bottom: 20px;
+}
+
+.sd-badge {
+  display: inline-block;
+  background: #dbeafe;
+  color: #1d4ed8;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.sd-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.sd-card {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+  border: 1px solid #e2e8f0;
+  min-width: 0;
+}
+
+.sd-card h2 {
+  font-size: 21px;
+  margin: 0 0 20px;
+}
+
+.sd-card p {
+  color: #64748b;
+}
+
+.sd-stats .sd-card h2 {
+  font-size: 27px;
+  margin: 10px 0;
+}
+
+.sd-blue {
+  color: #2563eb;
+}
+
+.sd-green {
+  color: #15803d;
+}
+
+.sd-red {
+  color: #dc2626;
+}
+
+.sd-two-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.sd-profile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.sd-profile div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.sd-profile span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.sd-profile strong {
+  font-size: 15px;
+}
+
+.sd-subject {
+  margin-bottom: 22px;
+}
+
+.sd-subject-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.sd-progress {
+  height: 11px;
+  background: #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.sd-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #60a5fa);
+  border-radius: 10px;
+}
+
+.sd-fee-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 25px 0;
+}
+
+.sd-fee-grid div {
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.sd-fee-grid span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.sd-fee-grid h2 {
+  margin: 12px 0 0;
+}
+
+.sd-fee-fill {
+  background: #16a34a;
+}
+
+.sd-fee-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.sd-table-wrapper {
+  overflow-x: auto;
+}
+
+.sd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.sd-table th {
+  background: #f1f5f9;
+  text-align: left;
+  color: #475569;
+  padding: 15px;
+}
+
+.sd-table td {
+  padding: 16px 15px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.sd-download {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 15px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sd-download:hover {
+  background: #1d4ed8;
+}
+
+.sd-error {
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.sd-footer {
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  padding: 15px;
+}
+
+@media (max-width: 1000px) {
+  .sd-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sd-two-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .sd-main {
+    padding: 15px;
+  }
+
+  .sd-stats,
+  .sd-fee-grid,
+  .sd-profile {
+    grid-template-columns: 1fr;
+  }
+
+  .sd-welcome {
+    padding: 22px;
+  }
+
+  .sd-welcome h1 {
+    font-size: 24px;
+  }
+
+  .sd-card {
+    padding: 18px;
+  }
+}
