@@ -1,7 +1,9 @@
-
 import { useEffect, useState } from "react";
+import Login from "./Login";
+import StudentDashboard from "./StudentDashboard";
+import StudentAccountForm from "./StudentAccountForm";
+import ManageStudentAccounts from "./ManageStudentAccounts";
 import "./App.css";
-
 const BASE_URL = "http://localhost:8080/api";
 
 const subjects = [
@@ -23,8 +25,33 @@ const emptyForm = {
   computerScience: "",
 };
 
+async function authenticatedFetch(url, options = {}) {
+  const token = sessionStorage.getItem("token");
+
+  const headers = new Headers(options.headers || {});
+
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers,
+  });
+
+  if (response.status === 401) {
+    sessionStorage.removeItem("token");
+    window.location.reload();
+    throw new Error("Session expired. Please login again.");
+  }
+
+  return response;
+}
+
 async function getData(path) {
-  const response = await fetch(`${BASE_URL}${path}`);
+  const response = await authenticatedFetch(
+    `${BASE_URL}${path}`
+  );
 
   if (!response.ok) {
     throw new Error(`Request failed: ${response.status}`);
@@ -43,12 +70,16 @@ function money(value) {
   });
 }
 
-function App() {
+function Dashboard() {
   const [students, setStudents] = useState([]);
   const [rollNumber, setRollNumber] = useState("");
   const [profile, setProfile] = useState(null);
   const [result, setResult] = useState(null);
   const [fee, setFee] = useState(null);
+  const [payments, setPayments] = useState([]);
+  const [paymentForm, setPaymentForm] = useState(null);
+  const [paymentBusy, setPaymentBusy] = useState(false);
+  const [paymentError, setPaymentError] = useState("");
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -59,6 +90,8 @@ function App() {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [showAccountForm, setShowAccountForm] = useState(false);
+  const [showManageAccounts, setShowManageAccounts] = useState(false);
 
   async function loadStudents() {
     try {
@@ -89,16 +122,19 @@ function App() {
     setProfile(null);
     setResult(null);
     setFee(null);
+    setPayments([]);
+    setPaymentError("");
     setSearched(true);
 
     const encodedRoll = encodeURIComponent(roll);
 
     try {
-      const [profileResponse, resultResponse, feeResponse] =
+      const [profileResponse, resultResponse, feeResponse, paymentResponse] =
         await Promise.allSettled([
           getData(`/profiles/roll/${encodedRoll}`),
           getData(`/students/roll/${encodedRoll}`),
           getData(`/fees/roll/${encodedRoll}`),
+          getData(`/payments/roll/${encodedRoll}`),
         ]);
 
       if (profileResponse.status === "fulfilled") {
@@ -123,6 +159,11 @@ function App() {
         }
       }
 
+      if (paymentResponse.status === "fulfilled") {
+        setPayments(paymentResponse.value);
+      } else {
+        setPaymentError("Unable to load payment history.");
+      }
       const missing = [];
 
       if (profileResponse.status === "rejected") {
@@ -145,12 +186,44 @@ function App() {
     }
   }
 
+  async function recordPayment(event) {
+    event.preventDefault();
+    if (paymentBusy || !fee || !paymentForm) return;
+    const amount = Number(paymentForm.amount);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > Number(fee.pendingFee)) {
+      setPaymentError("Enter an amount within the pending fee.");
+      return;
+    }
+    setPaymentBusy(true);
+    setPaymentError("");
+    try {
+      const response = await authenticatedFetch(`${BASE_URL}/payments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...paymentForm, amount, studentFeeId: fee.id ?? fee.studentFeeId }),
+      });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        throw new Error(detail.detail || detail.message || (response.status === 409 ? "Duplicate transaction reference." : response.status === 400 ? "Invalid payment or amount exceeds pending fee." : `Payment failed (${response.status}).`));
+      }
+      setPaymentForm(null);
+      await searchStudent();
+      setMessage("Payment recorded successfully. Check the refreshed fee details.");
+    } catch (err) {
+      setPaymentError(err.message);
+    } finally {
+      setPaymentBusy(false);
+    }
+  }
+
   function showAllStudents() {
     setSearched(false);
     setRollNumber("");
     setProfile(null);
     setResult(null);
     setFee(null);
+    setPayments([]);
+    setPaymentError("");
     setError("");
     setMessage("");
     loadStudents();
@@ -210,7 +283,7 @@ function App() {
         ? `${BASE_URL}/students/${editingId}`
         : `${BASE_URL}/students`;
 
-      const response = await fetch(url, {
+      const response = await authenticatedFetch(url, {
         method: editingId ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
@@ -243,7 +316,7 @@ function App() {
     }
 
     try {
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${BASE_URL}/students/${id}`,
         { method: "DELETE" }
       );
@@ -300,7 +373,7 @@ function App() {
     <div className="portal">
 
       <aside className="sidebar">
-        <div className="brand">🎓 StudentHub</div>
+        <div className="brand"> StudentHub</div>
         <p>Management Portal</p>
 
         <div className="nav-heading">WORKSPACE</div>
@@ -323,6 +396,22 @@ function App() {
         >
           Add Result
         </button>
+        <button
+  className="nav-button"
+  onClick={() => {
+    setMessage("");
+    setError("");
+    setShowAccountForm(true);
+  }}
+>
+  Create Student Account
+</button>
+<button
+  className="nav-button"
+  onClick={() => setShowManageAccounts(true)}
+>
+  Manage Student Accounts
+</button>
 
         <div className="sidebar-footer">
           Academic Year 2026–2027
@@ -473,7 +562,7 @@ function App() {
               <div className="details-grid">
 
                 <section className="panel">
-                  <h2>🎓 Academic Information</h2>
+                  <h2> Academic Information</h2>
 
                   {profile ? (
                     <div className="info-grid">
@@ -505,7 +594,7 @@ function App() {
                 </section>
 
                 <section className="panel">
-                  <h2>💳 College Fee Details</h2>
+                  <h2> College Fee Details</h2>
 
                   {fee ? (
                     <>
@@ -564,6 +653,11 @@ function App() {
                       <p className="muted">
                         Academic Year: {fee.academicYear}
                       </p>
+                      <button className="primary-button payment-button"
+                        disabled={paymentBusy || !(Number(fee.pendingFee) > 0) || (fee.id ?? fee.studentFeeId) == null}
+                        onClick={() => { setPaymentError(""); setPaymentForm({ amount: "", paymentMethod: "UPI", transactionReference: "", remarks: "" }); }}>
+                        {Number(fee.pendingFee) === 0 ? "Fully Paid" : "Record Payment"}
+                      </button>
 
                     </>
                   ) : (
@@ -577,7 +671,17 @@ function App() {
               </div>
 
               <section className="panel">
-                <h2>📊 Examination Results</h2>
+                <h2>Payment Transaction History</h2>
+                {paymentError && !paymentForm && <div className="error-message">{paymentError}</div>}
+                <div className="table-wrapper"><table>
+                  <thead><tr><th>Date</th><th>Fee ID</th><th>Method</th><th>Reference</th><th>Amount</th><th>Remarks</th></tr></thead>
+                  <tbody>{payments.map(p => <tr key={p.id}><td>{p.paymentDate ? new Date(p.paymentDate).toLocaleString("en-IN") : "—"}</td><td>{p.studentFeeId}</td><td>{p.paymentMethod}</td><td>{p.transactionReference}</td><td>{money(p.amount)}</td><td>{p.remarks}</td></tr>)}
+                  {!payments.length && <tr><td colSpan="6">No recorded transactions.</td></tr>}</tbody>
+                </table></div>
+                <p className="muted">History includes recorded payments across academic years, not necessarily the opening paid balance.</p>
+              </section>
+              <section className="panel">
+                <h2> Examination Results</h2>
 
                 {result ? (
                   <>
@@ -763,7 +867,42 @@ function App() {
         </footer>
 
       </main>
+      {showManageAccounts && (
+  <ManageStudentAccounts
+    authenticatedFetch={authenticatedFetch}
+    onClose={() => setShowManageAccounts(false)}
+  />
+)}
 
+      {showAccountForm && (
+  <StudentAccountForm
+    students={students}
+    authenticatedFetch={authenticatedFetch}
+    onClose={() => setShowAccountForm(false)}
+    onSuccess={(successMessage) => {
+      setShowAccountForm(false);
+      setMessage(successMessage);
+    }}
+  />
+)}
+
+      {paymentForm && (
+        <div className="modal-overlay"><div className="modal">
+          <h2>Record Fee Payment</h2>
+          <p>Pending fee: {money(fee?.pendingFee)}</p>
+          {paymentError && <div className="error-message">{paymentError}</div>}
+          <form onSubmit={recordPayment}>
+            <div className="form-grid">
+              <label>Amount<input type="number" min="0.01" step="0.01" max={fee?.pendingFee} required value={paymentForm.amount} onChange={e => setPaymentForm(p => ({...p, amount: e.target.value}))}/></label>
+              <label>Payment Method<select value={paymentForm.paymentMethod} onChange={e => setPaymentForm(p => ({...p, paymentMethod: e.target.value}))}>{["UPI", "CASH", "CARD", "BANK_TRANSFER"].map(m => <option key={m}>{m}</option>)}</select></label>
+              <label>Transaction Reference<input required maxLength={100} value={paymentForm.transactionReference} onChange={e => setPaymentForm(p => ({...p, transactionReference: e.target.value}))}/></label>
+              <label>Remarks<input maxLength={255} value={paymentForm.remarks} onChange={e => setPaymentForm(p => ({...p, remarks: e.target.value}))}/></label>
+            </div>
+            <p className="muted">Records a payment only. No money is transferred.</p>
+            <div className="modal-actions"><button type="button" className="secondary-button" disabled={paymentBusy} onClick={() => {setPaymentForm(null); setPaymentError("");}}>Cancel</button><button className="primary-button" disabled={paymentBusy}>{paymentBusy ? "Recording..." : "Record Payment"}</button></div>
+          </form>
+        </div></div>
+      )}
       {showForm && (
         <div className="modal-overlay">
 
@@ -857,6 +996,69 @@ function App() {
       )}
 
     </div>
+  );
+}
+
+function App() {
+  const [user, setUser] = useState(null);
+
+  function handleLogin(data) {
+    sessionStorage.setItem("token", data.token);
+    setUser(data);
+  }
+
+  function handleLogout() {
+    sessionStorage.removeItem("token");
+    setUser(null);
+  }
+
+  if (!user) {
+    return <Login onLogin={handleLogin} />;
+  }
+
+  if (user.role === "STUDENT") {
+    return (
+      <StudentDashboard
+        user={user}
+        token={user.token}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  if (user.role !== "ADMIN") {
+    return (
+      <div>
+        <h2>Access denied</h2>
+        <button onClick={handleLogout}>Logout</button>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "flex-end",
+          alignItems: "center",
+          gap: "15px",
+          padding: "12px 25px",
+          backgroundColor: "#ffffff",
+        }}
+      >
+        <strong>Welcome, {user.fullName}</strong>
+
+        <button
+          className="primary-button"
+          onClick={handleLogout}
+        >
+          Logout
+        </button>
+      </div>
+
+      <Dashboard />
+    </>
   );
 }
 
