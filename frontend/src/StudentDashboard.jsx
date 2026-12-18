@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { jsPDF } from "jspdf";
+import StudentAttendance from "./StudentAttendance";
 import "./StudentDashboard.css";
 
 const API = "http://127.0.0.1:8080/api";
@@ -326,6 +327,7 @@ export default function StudentDashboard({ user, onLogout }) {
               </section>
 
             </div>
+            <StudentAttendance user={user} />
 
             <section className="sd-card">
               <h2>College Fee Details</h2>

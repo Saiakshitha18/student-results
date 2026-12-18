@@ -3,6 +3,7 @@ import Login from "./Login";
 import StudentDashboard from "./StudentDashboard";
 import StudentAccountForm from "./StudentAccountForm";
 import ManageStudentAccounts from "./ManageStudentAccounts";
+import AttendanceManagement from "./AttendanceManagement";
 import "./App.css";
 const BASE_URL = "http://localhost:8080/api";
 
@@ -92,6 +93,7 @@ function Dashboard() {
   const [saving, setSaving] = useState(false);
   const [showAccountForm, setShowAccountForm] = useState(false);
   const [showManageAccounts, setShowManageAccounts] = useState(false);
+  const [showAttendance, setShowAttendance] = useState(false);
 
   async function loadStudents() {
     try {
@@ -411,6 +413,13 @@ function Dashboard() {
   onClick={() => setShowManageAccounts(true)}
 >
   Manage Student Accounts
+</button>
+
+<button
+  className="nav-button"
+  onClick={() => setShowAttendance(true)}
+>
+  Attendance Management
 </button>
 
         <div className="sidebar-footer">
@@ -867,6 +876,12 @@ function Dashboard() {
         </footer>
 
       </main>
+      {showAttendance && (
+  <AttendanceManagement
+    authenticatedFetch={authenticatedFetch}
+    onClose={() => setShowAttendance(false)}
+  />
+)}
       {showManageAccounts && (
   <ManageStudentAccounts
     authenticatedFetch={authenticatedFetch}
