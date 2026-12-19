@@ -4,6 +4,7 @@ import StudentDashboard from "./StudentDashboard";
 import StudentAccountForm from "./StudentAccountForm";
 import ManageStudentAccounts from "./ManageStudentAccounts";
 import AttendanceManagement from "./AttendanceManagement";
+import TimetableManagement from "./TimetableManagement";
 import "./App.css";
 const BASE_URL = "http://localhost:8080/api";
 
@@ -94,6 +95,7 @@ function Dashboard() {
   const [showAccountForm, setShowAccountForm] = useState(false);
   const [showManageAccounts, setShowManageAccounts] = useState(false);
   const [showAttendance, setShowAttendance] = useState(false);
+  const [showTimetable, setShowTimetable] = useState(false);
 
   async function loadStudents() {
     try {
@@ -420,6 +422,12 @@ function Dashboard() {
   onClick={() => setShowAttendance(true)}
 >
   Attendance Management
+</button>
+<button
+  className="nav-button"
+  onClick={() => setShowTimetable(true)}
+>
+  Timetable Management
 </button>
 
         <div className="sidebar-footer">
@@ -880,6 +888,12 @@ function Dashboard() {
   <AttendanceManagement
     authenticatedFetch={authenticatedFetch}
     onClose={() => setShowAttendance(false)}
+  />
+)}
+      {showTimetable && (
+  <TimetableManagement
+    authenticatedFetch={authenticatedFetch}
+    onClose={() => setShowTimetable(false)}
   />
 )}
       {showManageAccounts && (

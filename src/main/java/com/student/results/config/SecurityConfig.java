@@ -1,4 +1,5 @@
 package com.student.results.config;
+
 import jakarta.servlet.DispatcherType;
 import com.student.results.repository.UserRepository;
 import com.student.results.security.JwtAuthenticationFilter;
@@ -54,25 +55,27 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-    .dispatcherTypeMatchers(DispatcherType.ERROR)
-    .permitAll()
+                .dispatcherTypeMatchers(DispatcherType.ERROR)
+                .permitAll()
 
-    .requestMatchers(
-        HttpMethod.OPTIONS, "/**")
-    .permitAll()
-
-                .requestMatchers(
-                    HttpMethod.POST, "/api/auth/login")
+                .requestMatchers(HttpMethod.OPTIONS, "/**")
                 .permitAll()
 
                 .requestMatchers(
-    HttpMethod.GET,
-    "/api/students/roll/{rollNumber}",
-    "/api/profiles/roll/{rollNumber}",
-    "/api/fees/roll/{rollNumber}",
-    "/api/payments/roll/{rollNumber}",
-    "/api/attendance/roll/{rollNumber}",
-    "/api/attendance/summary/roll/{rollNumber}")
+                    HttpMethod.POST,
+                    "/api/auth/login")
+                .permitAll()
+
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/students/roll/{rollNumber}",
+                    "/api/profiles/roll/{rollNumber}",
+                    "/api/fees/roll/{rollNumber}",
+                    "/api/payments/roll/{rollNumber}",
+                    "/api/attendance/roll/{rollNumber}",
+                    "/api/attendance/summary/roll/{rollNumber}",
+                    "/api/timetable/roll/{rollNumber}",
+                    "/api/timetable/roll/{rollNumber}/day/{dayOfWeek}")
                 .access((authentication, context) -> {
 
                     var currentUser = authentication.get();
